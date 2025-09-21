@@ -1,0 +1,2 @@
+<!-- Clean minimal layout -->
+<slot />
