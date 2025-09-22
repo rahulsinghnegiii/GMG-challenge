@@ -49,42 +49,8 @@ export class DemoAssetManager {
 
     // Register placeholder sound effects
     // In a real implementation, these would be actual audio file URLs
-    this.audioManager.registerAsset('collect', 'data:audio/wav;base64,', {
-      volume: 0.8,
-      loop: false,
-      preload: true
-    });
-
-    this.audioManager.registerAsset('win', 'data:audio/wav;base64,', {
-      volume: 1.0,
-      loop: false,
-      preload: true
-    });
-
-    this.audioManager.registerAsset('move', 'data:audio/wav;base64,', {
-      volume: 0.3,
-      loop: false,
-      preload: true
-    });
-
-    this.audioManager.registerAsset('powerup', 'data:audio/wav;base64,', {
-      volume: 0.9,
-      loop: false,
-      preload: true
-    });
-
-    this.audioManager.registerAsset('dash', 'data:audio/wav;base64,', {
-      volume: 0.7,
-      loop: false,
-      preload: true
-    });
-
-    // Background music
-    this.audioManager.registerAsset('background', 'data:audio/wav;base64,', {
-      volume: 0.5,
-      loop: true,
-      preload: false
-    });
+    // Removed problematic audio asset registrations that used empty data URLs.
+    // The application will now rely on programmatic sounds from DemoSounds.
   }
 
   /**

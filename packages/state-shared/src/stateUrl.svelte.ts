@@ -18,8 +18,8 @@ const getUrlSearchParam = (key: Key) => page.url.searchParams.get(key);
 
 const lang = () =>
 	getUrlSearchParam('lang') === 'br' ? 'pt' : (getUrlSearchParam('lang') as Language) || 'en';
-const sessionID = () => getUrlSearchParam('sessionID') || '';
-const rgsUrl = () => getUrlSearchParam('rgs_url') || '';
+const sessionID = () => getUrlSearchParam('sessionID') || 'dev-session-' + Date.now();
+const rgsUrl = () => getUrlSearchParam('rgs_url') || 'localhost:3000';
 const force = () => getUrlSearchParam('force') === 'true';
 const social = () => getUrlSearchParam('social') === 'true';
 

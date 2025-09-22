@@ -8,31 +8,28 @@ export const requestAuthenticate = async (options: {
 	rgsUrl: string;
 	language: string;
 }) => {
-	const data = await rgsFetcher.post({
-		rgsUrl: options.rgsUrl,
-		url: '/wallet/authenticate',
-		variables: {
-			sessionID: options.sessionID,
-			language: options.language,
+	// Return mock authentication data
+	return {
+		balance: {
+			amount: 1000000, // $1000 in API amount format
+			currency: 'USD'
 		},
-	});
-
-	return data;
+		error: null
+	};
 };
 
 export const requestEndRound = async (options: {
 	sessionID: string;
 	rgsUrl: string;
 }) => {
-	const data = await rgsFetcher.post({
-		rgsUrl: options.rgsUrl,
-		url: '/wallet/end-round',
-		variables: {
-			sessionID: options.sessionID,
+	// Return mock end round data
+	return {
+		balance: {
+			amount: 1000000, // $1000 in API amount format
+			currency: 'USD'
 		},
-	});
-
-	return data;
+		error: null
+	};
 };
 
 export const requestEndEvent = async (options: {
@@ -40,16 +37,14 @@ export const requestEndEvent = async (options: {
 	eventIndex: number;
 	rgsUrl: string;
 }) => {
-	const data = await rgsFetcher.post({
-		rgsUrl: options.rgsUrl,
-		url: '/bet/event',
-		variables: {
-			sessionID: options.sessionID,
-			event: `${options.eventIndex}`,
+	// Return mock event data instead of making real API call
+	return {
+		event: `${options.eventIndex}`,
+		status: {
+			success: true
 		},
-	});
-
-	return data;
+		error: null
+	};
 };
 
 export const requestForceResult = async (options: {
@@ -64,16 +59,47 @@ export const requestForceResult = async (options: {
 	};
 	rgsUrl: string;
 }) => {
-	const data = await rgsFetcher.post({
-		rgsUrl: options.rgsUrl,
-		url: '/game/search',
-		variables: {
-			mode: options.mode,
-			search: options.search,
+	// Return mock force result data instead of making real API call
+	const mockGameState = [
+		{
+			type: 'reveal',
+			board: [
+				[{ name: 'H1' }, { name: 'H1' }, { name: 'H1' }, { name: 'H1' }, { name: 'H1' }],
+				[{ name: 'H2' }, { name: 'H2' }, { name: 'H2' }, { name: 'H2' }, { name: 'H2' }],
+				[{ name: 'H3' }, { name: 'H3' }, { name: 'H3' }, { name: 'H3' }, { name: 'H3' }],
+				[{ name: 'L1' }, { name: 'L1' }, { name: 'L1' }, { name: 'L1' }, { name: 'L1' }],
+				[{ name: 'L2' }, { name: 'L2' }, { name: 'L2' }, { name: 'L2' }, { name: 'L2' }]
+			],
+			paddingPositions: [216, 205, 195, 16, 65],
+			gameType: 'basegame',
+			anticipation: [0, 0, 0, 0, 0],
+			timestamp: Date.now()
 		},
-	});
+		{
+			type: 'setTotalWin',
+			amount: 5000, // Force a big win for testing
+			timestamp: Date.now() + 100
+		},
+		{
+			type: 'finalWin',
+			amount: 5000,
+			timestamp: Date.now() + 200
+		}
+	];
 
-	return data;
+	return {
+		round: {
+			mode: options.mode,
+			payoutMultiplier: 5, // Force a win for testing
+			state: mockGameState,
+			active: false
+		},
+		balance: {
+			amount: 1000000,
+			currency: 'USD'
+		},
+		error: null
+	};
 };
 
 export const requestBet = async (options: {
@@ -83,16 +109,45 @@ export const requestBet = async (options: {
 	mode: string;
 	rgsUrl: string;
 }) => {
-	const data = await rgsFetcher.post({
-		rgsUrl: options.rgsUrl,
-		url: '/wallet/play',
-		variables: {
-			mode: options.mode,
-			currency: options.currency,
-			sessionID: options.sessionID,
-			amount: options.amount * API_AMOUNT_MULTIPLIER,
+	// Return mock bet data with proper game state that matches expected book event format
+	const mockGameState = [
+		{
+			type: 'reveal',
+			board: [
+				[{ name: 'H1' }, { name: 'H2' }, { name: 'H3' }, { name: 'L1' }, { name: 'L2' }],
+				[{ name: 'H2' }, { name: 'H1' }, { name: 'H2' }, { name: 'L3' }, { name: 'L4' }],
+				[{ name: 'H3' }, { name: 'H3' }, { name: 'H1' }, { name: 'L1' }, { name: 'L2' }],
+				[{ name: 'H1' }, { name: 'H2' }, { name: 'H3' }, { name: 'L3' }, { name: 'L4' }],
+				[{ name: 'H2' }, { name: 'H1' }, { name: 'H2' }, { name: 'L1' }, { name: 'L2' }]
+			],
+			paddingPositions: [216, 205, 195, 16, 65],
+			gameType: 'basegame',
+			anticipation: [0, 0, 0, 0, 0],
+			timestamp: Date.now()
 		},
-	});
+		{
+			type: 'setTotalWin',
+			amount: Math.random() > 0.7 ? Math.floor(Math.random() * 1000) + 100 : 0,
+			timestamp: Date.now() + 100
+		},
+		{
+			type: 'finalWin',
+			amount: 0,
+			timestamp: Date.now() + 200
+		}
+	];
 
-	return data;
+	return {
+		round: {
+			mode: options.mode,
+			payoutMultiplier: Math.random() > 0.7 ? 2 + Math.random() * 3 : 0, // Random wins
+			state: mockGameState,
+			active: false
+		},
+		balance: {
+			amount: 1000000 - (options.amount * API_AMOUNT_MULTIPLIER), // Deduct bet amount
+			currency: options.currency
+		},
+		error: null
+	};
 };

@@ -1,0 +1,9 @@
+/* Font loading configuration */
+@import url('https://use.typekit.net/[your-kit-code].css'); /* Replace with your Adobe Fonts (Typekit) kit code */
+
+/* Fallback font configuration */
+@font-face {
+  font-family: 'proxima-nova';
+  src: local('Arial');
+  font-display: swap;
+}

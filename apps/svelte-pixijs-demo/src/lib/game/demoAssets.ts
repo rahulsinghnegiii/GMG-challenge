@@ -39,7 +39,7 @@ export class DemoAssets {
       backgroundAlpha: 0
     });
     const playerTexture = this.textures.get('player')!;
-    renderer.render(playerGraphics, playerTexture);
+    renderer.render(playerGraphics, { renderTexture: playerTexture });
 
     // Create collectible item (golden star)
     const collectibleGraphics = new PIXI.Graphics();
@@ -59,7 +59,7 @@ export class DemoAssets {
     }));
     
     const collectibleTexture = this.textures.get('collectible')!;
-    renderer.render(collectibleGraphics, collectibleTexture);
+    renderer.render(collectibleGraphics, { renderTexture: collectibleTexture });
 
     // Create background particle (small white circle)
     const particleGraphics = new PIXI.Graphics();
@@ -73,7 +73,7 @@ export class DemoAssets {
     }));
 
     const particleTexture = this.textures.get('particle')!;
-    renderer.render(particleGraphics, particleTexture);
+    renderer.render(particleGraphics, { renderTexture: particleTexture });
 
     // Create celebration particle (colorful square)
     const celebrationGraphics = new PIXI.Graphics();
@@ -87,7 +87,7 @@ export class DemoAssets {
     }));
 
     const celebrationTexture = this.textures.get('celebrationParticle')!;
-    renderer.render(celebrationGraphics, celebrationTexture);
+    renderer.render(celebrationGraphics, { renderTexture: celebrationTexture });
 
     // Create obstacle (red triangle)
     const obstacleGraphics = new PIXI.Graphics();
@@ -104,7 +104,7 @@ export class DemoAssets {
     }));
     
     const obstacleTexture = this.textures.get('obstacle')!;
-    renderer.render(obstacleGraphics, obstacleTexture);
+    renderer.render(obstacleGraphics, { renderTexture: obstacleTexture });
 
     console.log('Demo textures created:', Array.from(this.textures.keys()));
   }

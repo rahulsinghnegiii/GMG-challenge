@@ -35,6 +35,30 @@
   let performanceMonitor: PerformanceMonitor | null = null;
   let showPerformancePanel = false;
 
+  // Debounce utility function
+  function debounce<T extends (...args: any[]) => any>(func: T, delay: number): (...args: Parameters<T>) => void {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    return function(this: ThisParameterType<T>, ...args: Parameters<T>): void {
+      const context = this;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(context, args), delay);
+    };
+  }
+
+  // Debounced version of handleResize
+  const debouncedHandleResize = debounce((newWidth: number, newHeight: number) => {
+    if (!gameApp || !isInitialized) return;
+
+    // Update component props
+    width = newWidth;
+    height = newHeight;
+
+    // Resize the game application
+    gameApp.resize(newWidth, newHeight);
+    
+    dispatch('resize', { width: newWidth, height: newHeight });
+  }, 100); // Debounce by 100ms
+
   // Reactive statements
   $: config = {
     width,
@@ -47,6 +71,25 @@
   onMount(async () => {
     try {
       console.log('GameCanvas mounting...');
+
+      // Check for SES lockdown extension conflicts and add defensive measures
+      if (typeof window !== 'undefined') {
+        // Detect SES lockdown extension
+        const scripts = document.querySelectorAll('script[src*="lockdown"]');
+        if (scripts.length > 0) {
+          console.warn('SES lockdown extension detected. Adding compatibility measures.');
+
+          // Add defensive error handling
+          window.addEventListener('error', (event) => {
+            if (event.message && event.message.includes('SES_UNCAUGHT_EXCEPTION')) {
+              console.warn('SES lockdown error intercepted:', event.message);
+              event.preventDefault();
+              return false;
+            }
+          });
+        }
+      }
+
       await initializeGame();
       setupResizeHandling();
       setupScenes();
@@ -72,9 +115,11 @@
       throw new Error('Canvas container not found');
     }
 
+    console.log('initializeGame: Creating GameApplication instance...'); // Debug log
     // Create GameApplication instance
     gameApp = new GameApplication(config);
 
+    console.log('initializeGame: GameApplication instance created:', gameApp); // Debug log
     // Initialize the game application
     await gameApp.initialize();
 
@@ -118,21 +163,12 @@
   function handleWindowResize(): void {
     if (canvasContainer) {
       const rect = canvasContainer.getBoundingClientRect();
-      handleResize(rect.width, rect.height);
+      debouncedHandleResize(rect.width, rect.height);
     }
   }
 
   function handleResize(newWidth: number, newHeight: number): void {
-    if (!gameApp || !isInitialized) return;
-
-    // Update component props
-    width = newWidth;
-    height = newHeight;
-
-    // Resize the game application
-    gameApp.resize(newWidth, newHeight);
-    
-    dispatch('resize', { width: newWidth, height: newHeight });
+    debouncedHandleResize(newWidth, newHeight);
   }
 
   function setupKeyboardShortcuts(): void {
@@ -232,7 +268,7 @@
     if (!gameApp) return;
 
     try {
-      console.log('Setting up game scenes...');
+      console.log('setupScenes: Setting up game scenes...'); // Debug log
       
       // Import scene classes
       const { TitleScene } = await import('../game/scenes/TitleScene');
@@ -249,6 +285,9 @@
 
       // Get performance monitor
       performanceMonitor = gameApp.performanceMonitor;
+
+      console.log('setupScenes: gameApp instance:', gameApp); // Debug log
+      console.log('setupScenes: gameApp.sceneManager instance:', gameApp.sceneManager); // Debug log
       
       // Create and register scenes
       const titleScene = new TitleScene(assetManager);

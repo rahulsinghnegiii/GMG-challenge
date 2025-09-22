@@ -19,7 +19,6 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # local env files
-.env
 
 # turbo
 .turbo
@@ -60,3 +59,4 @@ packages/e2e/math-testing/__pycache__/*
 
 
 .kiro
+config.bat

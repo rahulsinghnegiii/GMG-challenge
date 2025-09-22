@@ -98,9 +98,6 @@ export function createDemoAssetManifest(): AssetManifest {
     },
     
     fonts: {
-      // Note: For now, we'll skip bitmap fonts to avoid browser font sanitizer issues
-      // The game will use default web fonts instead
-      // TODO: Implement proper PixiJS bitmap font loading in a future update
     }
   };
 

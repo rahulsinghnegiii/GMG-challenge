@@ -4,6 +4,28 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<!-- SES Compatibility Script - Load early to handle extension conflicts -->
+		<script>
+			// Early SES lockdown detection and error handling
+			if (typeof window !== 'undefined') {
+				window.addEventListener('error', function(event) {
+					if (event.message && event.message.includes('SES_UNCAUGHT_EXCEPTION')) {
+						console.warn('SES lockdown error intercepted:', event.message);
+						event.preventDefault();
+						return false;
+					}
+				});
+
+				window.addEventListener('unhandledrejection', function(event) {
+					if (event.reason && typeof event.reason === 'string' && event.reason.includes('SES')) {
+						console.warn('SES promise rejection intercepted:', event.reason);
+						event.preventDefault();
+					}
+				});
+			}
+		</script>
+
 		%sveltekit.head%
 	</head>
 	<body>

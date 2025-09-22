@@ -4,6 +4,33 @@ import { waitForResolve } from 'utils-shared/wait';
 import { stateSlots } from './stateSlots.svelte';
 import type { Reel, GetRawSymbolFromReel } from './types';
 
+// SES-safe array methods to handle lockdown extension conflicts
+const safeArraySome = <T>(arr: T[] | undefined, predicate: (value: T) => boolean): boolean => {
+	if (!arr || !Array.isArray(arr)) return false;
+	try {
+		return arr.some(predicate);
+	} catch (e) {
+		// Fallback for SES lockdown
+		for (let i = 0; i < arr.length; i++) {
+			if (predicate(arr[i])) return true;
+		}
+		return false;
+	}
+};
+
+const safeArrayFindIndex = <T>(arr: T[] | undefined, predicate: (value: T) => boolean): number => {
+	if (!arr || !Array.isArray(arr)) return -1;
+	try {
+		return arr.findIndex(predicate);
+	} catch (e) {
+		// Fallback for SES lockdown
+		for (let i = 0; i < arr.length; i++) {
+			if (predicate(arr[i])) return i;
+		}
+		return -1;
+	}
+};
+
 export function createEnhanceBoardSpin<TReel extends Reel<any, any>>({
 	board,
 }: {
@@ -37,8 +64,8 @@ export function createEnhanceBoardSpin<TReel extends Reel<any, any>>({
 		stateSlots.isPreSpinning = false;
 
 		const globalSpinType = stateBet.isTurbo ? 'fast' : 'normal';
-		const globalHasAnticipation = revealEvent.anticipation.some(Boolean);
-		const firstAnticipatedReelIndex = revealEvent.anticipation.findIndex(Boolean);
+		const globalHasAnticipation = safeArraySome(revealEvent.anticipation, Boolean);
+		const firstAnticipatedReelIndex = safeArrayFindIndex(revealEvent.anticipation, Boolean);
 		const getSpinType = ({
 			noStop,
 			isAnticipated,

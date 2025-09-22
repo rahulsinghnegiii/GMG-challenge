@@ -546,15 +546,9 @@ export class MainGameScene extends BaseGameScene {
       const tempContainer = new PIXI.Container();
       tempContainer.addChild(graphics);
       
-      try {
-        // This will work when running in the actual game context
-        const app = new PIXI.Application();
-        app.renderer.render({ container: tempContainer, target: texture });
-        sprite = new PIXI.Sprite(texture);
-      } catch (error) {
-        // Fallback for testing environment - just use the graphics directly
-        sprite = graphics as any; // Cast to sprite for testing
-      }
+      // Render the container to the texture
+      app.renderer.render({ container: tempContainer, target: texture });
+      sprite = new PIXI.Sprite(texture);
     }
 
     // Random position (avoid edges and ground area)

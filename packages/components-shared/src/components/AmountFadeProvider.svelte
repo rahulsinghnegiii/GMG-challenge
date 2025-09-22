@@ -46,5 +46,4 @@
 	});
 </script>
 
-<!-- {@render props.children({ alpha: alpha.current })} TODO -->
 {@render props.children({ alpha: 1 })}

@@ -8,6 +8,7 @@ import { eventEmitter } from './eventEmitter';
 import type { Bet, BookEventOfType } from './typesBookEvent';
 import { bookEventHandlerMap } from './bookEventHandlerMap';
 import type { RawSymbol, SymbolState } from './types';
+import { safePropertyAccess, sesSafeWrapper } from '../lib/utils/sesCompatibility';
 
 // general utils
 export const { getEmptyBoard } = createGetEmptyPaddedBoard({ reelsDimensions: BOARD_DIMENSIONS });
@@ -52,12 +53,59 @@ export const convertTorResumableBet = (lastBetData: Bet) => {
 export const getSymbolX = (reelIndex: number) => SYMBOL_SIZE * (reelIndex + REEL_PADDING);
 export const getSymbolY = (symbolIndexOfBoard: number) => (symbolIndexOfBoard + 0.5) * SYMBOL_SIZE;
 
-export const getSymbolInfo = ({
+export const getSymbolInfo = sesSafeWrapper(({
 	rawSymbol,
 	state,
 }: {
 	rawSymbol: RawSymbol;
 	state: SymbolState;
 }) => {
-	return SYMBOL_INFO_MAP[rawSymbol.name][state];
-};
+	// Defensive programming: handle cases where rawSymbol might be undefined
+	// This can happen due to browser extensions like SES lockdown
+	if (!rawSymbol) {
+		console.warn('getSymbolInfo: rawSymbol is undefined', rawSymbol);
+		// Return a default symbol info to prevent crashes
+		return {
+			type: 'sprite' as const,
+			assetKey: 'default.png',
+			sizeRatios: { width: 1, height: 1 }
+		};
+	}
+
+	// Use safe property access to handle SES lockdown issues
+	const symbolName = safePropertyAccess(rawSymbol, 'name');
+	if (!symbolName) {
+		console.warn('getSymbolInfo: rawSymbol missing name property', rawSymbol);
+		return {
+			type: 'sprite' as const,
+			assetKey: 'default.png',
+			sizeRatios: { width: 1, height: 1 }
+		};
+	}
+
+	const symbolMap = SYMBOL_INFO_MAP[symbolName];
+	if (!symbolMap) {
+		console.warn('getSymbolInfo: No symbol mapping found for', symbolName);
+		return {
+			type: 'sprite' as const,
+			assetKey: 'default.png',
+			sizeRatios: { width: 1, height: 1 }
+		};
+	}
+
+	const stateInfo = symbolMap[state];
+	if (!stateInfo) {
+		console.warn('getSymbolInfo: No state info found for', symbolName, state);
+		return symbolMap.static || {
+			type: 'sprite' as const,
+			assetKey: 'default.png',
+			sizeRatios: { width: 1, height: 1 }
+		};
+	}
+
+	return stateInfo;
+}, {
+	type: 'sprite' as const,
+	assetKey: 'default.png',
+	sizeRatios: { width: 1, height: 1 }
+});

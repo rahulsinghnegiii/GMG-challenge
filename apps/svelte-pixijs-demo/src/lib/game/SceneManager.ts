@@ -10,6 +10,8 @@ export class SceneManager {
 
   constructor(app: PIXI.Application) {
     this.app = app;
+    this.scenes = new Map();
+    this.currentScene = null;
   }
 
   async initialize(): Promise<void> {
@@ -26,6 +28,7 @@ export class SceneManager {
   }
 
   async switchScene(sceneName: string): Promise<void> {
+    console.log('SceneManager: switchScene called, this.app:', this.app); // Debug log
     if (!this.scenes.has(sceneName)) {
       throw new Error(`Scene '${sceneName}' not found`);
     }
